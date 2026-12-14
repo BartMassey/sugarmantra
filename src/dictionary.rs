@@ -11,8 +11,8 @@ use std::error::Error;
 use std::fmt;
 use std::fs::File;
 use std::io;
-use std::io::prelude::*;
 use std::io::BufReader;
+use std::io::prelude::*;
 use std::path::*;
 
 #[derive(Debug)]
@@ -81,7 +81,8 @@ pub fn load_dictionary<P>(
     stems: String,
     target: &Histogram,
 ) -> Result<Vec<Entry>, DictionaryError>
-    where P: AsRef<Path>
+where
+    P: AsRef<Path>,
 {
     // Load in the dictionary.
     let mut dict: Vec<Entry> = Vec::new();
@@ -96,16 +97,16 @@ pub fn load_dictionary<P>(
         if word.len() <= 1 {
             continue;
         }
-        if let Some(limit) = limit {
-            if word.len() > limit {
-                continue;
-            }
+        if let Some(limit) = limit
+            && word.len() > limit
+        {
+            continue;
         }
-        if let Some(whist) = word_histogram(&word) {
-            if whist.is_submultiset(target) {
-                let e = Entry { whist, word };
-                dict.push(e);
-            }
+        if let Some(whist) = word_histogram(&word)
+            && whist.is_submultiset(target)
+        {
+            let e = Entry { whist, word };
+            dict.push(e);
         }
     }
     // Add the stems.

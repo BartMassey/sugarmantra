@@ -5,12 +5,13 @@
 
 [package]
 name = "sugarmantra"
-version = "0.3.3"
+version = "0.3.4"
 authors = ["Bart Massey <bart@cs.pdx.edu>"]
-edition = "2021"
+edition = "2024"
 
-[dependencies]
-clap = { version = "4.1.4", features = ["derive"] }
+[dependencies.clap]
+version = "4.6.10"
+features = ["derive"]
 
 # The hacked version of multiset is unfortunate. Should fix.
 [dependencies.multiset]

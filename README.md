@@ -30,7 +30,7 @@ supplements are specific to English.
 # License
 
 This program is licensed under the "MIT License". Please see
-the file `COPYING` in the source distribution of this software
+the file `LICENSE.txt` in the source distribution of this software
 for license terms.
 
 # Acknowledgments

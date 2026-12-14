@@ -3,8 +3,6 @@
 // Please see the file COPYING in the source
 // distribution of this software for license terms.
 
-
-
 #![allow(clippy::uninlined_format_args)]
 
 //! Anagram generator.
@@ -36,7 +34,7 @@ struct Args {
     #[arg(short, long)]
     /// Limit on generated word length in characters.
     limit: Option<usize>,
-    #[arg(short, long, default_value="s,ed,er,ing,ly,i,a")]
+    #[arg(short, long, default_value = "s,ed,er,ing,ly,i,a")]
     /// Stems treated as words, comma-separated with no spaces.
     stems: String,
     /// Words to anagram.
@@ -91,10 +89,11 @@ fn main() {
             }
         }
     }
-    let dict = load_dictionary(args.dict, args.limit, args.stems, &target_hist).unwrap_or_else(|e| {
-        eprintln!("{}", e);
-        exit(1);
-    });
+    let dict =
+        load_dictionary(args.dict, args.limit, args.stems, &target_hist).unwrap_or_else(|e| {
+            eprintln!("{}", e);
+            exit(1);
+        });
     let mut sofar = Vec::new();
     anagram(&dict, &target_hist, 0, &mut sofar);
 }
