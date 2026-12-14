@@ -32,8 +32,15 @@ pub fn word_histogram(word: &str, ascii: bool) -> Option<Histogram> {
 
 #[test]
 fn test_histogram_basic() {
-    assert_eq!(word_histogram("aha!"), None);
-    assert_eq!(word_histogram("").unwrap(), HashMultiSet::new());
+    assert_eq!(word_histogram("aha!", false), None);
+    assert_eq!(word_histogram("", false).unwrap(), HashMultiSet::new());
     let aha = vec!['a', 'h', 'a'].into_iter().collect();
-    assert_eq!(word_histogram("aha").unwrap(), aha);
+    assert_eq!(word_histogram("aha", false).unwrap(), aha);
+}
+
+#[test]
+fn test_histogram_ascii_only() {
+    assert!(word_histogram("fat", true).is_some());
+    assert!(word_histogram("café", false).is_some());
+    assert_eq!(word_histogram("café", true), None);
 }
