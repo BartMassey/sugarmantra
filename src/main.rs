@@ -37,6 +37,10 @@ struct Args {
     #[arg(short, long, default_value = "s,ed,er,ing,ly,i,a")]
     /// Stems treated as words, comma-separated with no spaces.
     stems: String,
+    #[arg(short, long)]
+    /// Caesar Mode: anagram all possible Caesar Cipher
+    /// rotations.
+    caesar: bool,
     /// Words to anagram.
     #[arg(required(true))]
     words: Vec<String>,
@@ -75,13 +79,26 @@ fn anagram<'a>(dict: &'a [Entry], remaining: &Histogram, start: usize, sofar: &m
     }
 }
 
+/// Do the Caesar Cipher rotation of the character.  The
+/// character must be ASCII alphabetic.
+fn rot(c: char, i: u8) -> char {
+    assert!(c.is_ascii_alphabetic());
+    let j = c.to_ascii_lowercase() as u8 - b'a';
+    char::from((j + i) % 26 + b'a')
+}
+
 /// Run the program.
 fn main() {
     let args = Args::parse();
 
     let mut target_hist = Histogram::new();
     for word in args.words {
-        target_hist += match word_histogram(&word) {
+        // We can't really Caesar Cipher anything but ASCII
+        // alphabetics, ironically. (American code for Roman
+        // cipher — really should only accept capital
+        // letters from the Roman alphabet, but we're not
+        // insane. Quite.)
+        target_hist += match word_histogram(&word, args.caesar) {
             Some(hist) => hist,
             None => {
                 eprintln!("target words contain invalid characters");
@@ -89,11 +106,24 @@ fn main() {
             }
         }
     }
-    let dict =
-        load_dictionary(args.dict, args.limit, args.stems, &target_hist).unwrap_or_else(|e| {
-            eprintln!("{}", e);
-            exit(1);
-        });
-    let mut sofar = Vec::new();
-    anagram(&dict, &target_hist, 0, &mut sofar);
+    let dict = load_dictionary(args.dict, args.limit, args.stems).unwrap_or_else(|e| {
+        eprintln!("{}", e);
+        exit(1);
+    });
+    if args.caesar {
+        for i in 0..26 {
+            let mut sofar = Vec::new();
+            let rot_hist: Histogram = target_hist
+                .counted_elements()
+                .map(|(&c, n)| (rot(c, i), n))
+                .collect();
+            println!("= {:02}", i);
+            let xdict = filter_dictionary(&dict, &rot_hist);
+            anagram(&xdict, &rot_hist, 0, &mut sofar);
+        }
+    } else {
+        let mut sofar = Vec::new();
+        let xdict = filter_dictionary(&dict, &target_hist);
+        anagram(&xdict, &target_hist, 0, &mut sofar);
+    }
 }

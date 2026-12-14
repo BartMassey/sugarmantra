@@ -12,10 +12,13 @@ use multiset::HashMultiSet;
 pub type Histogram = HashMultiSet<char>;
 
 /// Calculate the histogram of the given word.
-pub fn word_histogram(word: &str) -> Option<Histogram> {
+pub fn word_histogram(word: &str, ascii: bool) -> Option<Histogram> {
     let mut histogram = Histogram::new();
     for c in word.chars() {
         if !c.is_alphabetic() {
+            return None;
+        }
+        if ascii && !c.is_ascii_alphabetic() {
             return None;
         }
         // It may be the case that a single uppercase

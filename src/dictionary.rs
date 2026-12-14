@@ -64,6 +64,7 @@ fn open_system_dict() -> Result<File, DictionaryError> {
 
 /// A dictionary entry maps a word to its corresponding
 /// histogram.
+#[derive(Clone)]
 pub struct Entry {
     pub word: String,
     pub whist: Histogram,
@@ -79,7 +80,6 @@ pub fn load_dictionary<P>(
     path: Option<P>,
     limit: Option<usize>,
     stems: String,
-    target: &Histogram,
 ) -> Result<Vec<Entry>, DictionaryError>
 where
     P: AsRef<Path>,
@@ -102,16 +102,15 @@ where
         {
             continue;
         }
-        if let Some(whist) = word_histogram(&word)
-            && whist.is_submultiset(target)
-        {
+        if let Some(whist) = word_histogram(&word, false) {
             let e = Entry { whist, word };
             dict.push(e);
         }
     }
     // Add the stems.
     for word in stems.split(',').map(str::to_owned) {
-        let whist = word_histogram(&word).ok_or_else(|| DictionaryError::BadStem(word.clone()))?;
+        let whist =
+            word_histogram(&word, false).ok_or_else(|| DictionaryError::BadStem(word.clone()))?;
         let e = Entry { word, whist };
         dict.push(e);
     }
@@ -119,4 +118,11 @@ where
     let len_order = |a: &Entry, b: &Entry| b.word.len().cmp(&a.word.len());
     dict.sort_by(len_order);
     Ok(dict)
+}
+
+pub fn filter_dictionary(dict: &[Entry], target_hist: &Histogram) -> Vec<Entry> {
+    dict.iter()
+        .filter(|&e| e.whist.is_submultiset(target_hist))
+        .cloned()
+        .collect()
 }
